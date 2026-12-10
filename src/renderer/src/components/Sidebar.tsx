@@ -136,7 +136,7 @@ export default function Sidebar({
           />
         )}
       </nav>
-      <div className="sidebar-footer">支持 PNG / JPEG / WebP</div>
+      <div className="sidebar-footer">支持 PNG / JPEG / WebP / GIF / AVIF</div>
     </aside>
   )
 }

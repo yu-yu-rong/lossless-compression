@@ -25,6 +25,8 @@ interface CompareState {
   resultSize: number
   savedPercent: number
   lossless: boolean
+  /** GIF 对比展示的是首帧静态图，界面上说明一下，避免误以为没动是坏了 */
+  gif: boolean
 }
 
 /** 跟随系统深浅色，与主进程 nativeTheme 行为保持一致 */
@@ -218,12 +220,14 @@ function Workspace(): React.JSX.Element {
     if (!item.result) return
     setCompare({
       title: item.name,
-      originalSrc: imgUrl(item.originalPath),
-      resultSrc: imgUrl(item.result.path, item.result.updatedAt),
+      // GIF 用首帧静态图对比，两侧都不自动播放
+      originalSrc: imgUrl(item.stillPath ?? item.originalPath),
+      resultSrc: imgUrl(item.result.previewPath ?? item.result.path, item.result.updatedAt),
       originalSize: item.originalSize,
       resultSize: item.result.size,
       savedPercent: item.result.savedPercent,
-      lossless: !item.compressedWith || item.compressedWith.mode === 'lossless'
+      lossless: !item.compressedWith || item.compressedWith.mode === 'lossless',
+      gif: item.format === 'gif'
     })
   }, [])
 

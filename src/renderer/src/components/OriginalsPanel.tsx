@@ -317,7 +317,7 @@ export default function OriginalsPanel({
               openFileDialogOnClick={false}
               showUploadList={false}
               multiple
-              accept=".png,.jpg,.jpeg,.webp"
+              accept=".png,.jpg,.jpeg,.webp,.gif,.avif"
               beforeUpload={(file, fileList) => {
                 if (file === fileList[0]) {
                   const paths = fileList
@@ -332,7 +332,7 @@ export default function OriginalsPanel({
                 <InboxOutlined />
               </p>
               <p className="dropzone-title">将图片拖到这里，或点击选择文件</p>
-              <p className="dropzone-sub">支持 PNG / JPEG / WebP · 可一次导入多张</p>
+              <p className="dropzone-sub">支持 PNG / JPEG / WebP / GIF / AVIF · 可一次导入多张</p>
             </Upload.Dragger>
           </div>
         ) : (

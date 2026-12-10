@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { jpegtranBinary } from './binaries'
 import { compressFile } from './compress'
+import { writeGifStill } from './stills'
 import * as store from './store'
 import type {
   CompressSettings,
@@ -20,13 +21,62 @@ import { sameSettings } from '../shared/types'
 // 保证 userData 数据目录不变，升级后既有项目不丢失
 app.setName('LosslessCompress')
 
-const SUPPORTED_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp'])
+const SUPPORTED_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif'])
 const MAX_JOBS = 2
+
+const EXT: Record<ImageFormat, string> = {
+  png: '.png',
+  jpeg: '.jpg',
+  webp: '.webp',
+  gif: '.gif',
+  avif: '.avif'
+}
 
 let mainWindow: BrowserWindow | null = null
 
 function extOf(format: ImageFormat): string {
-  return format === 'jpeg' ? '.jpg' : format === 'webp' ? '.webp' : '.png'
+  return EXT[format]
+}
+
+/** sharp 把 AVIF 报成 heif + av1；HEIC（hevc）不在支持范围内 */
+function detectFormat(meta: sharp.Metadata): ImageFormat | null {
+  if (meta.format === 'heif') return meta.compression === 'av1' ? 'avif' : null
+  if (
+    meta.format === 'png' ||
+    meta.format === 'jpeg' ||
+    meta.format === 'webp' ||
+    meta.format === 'gif'
+  ) {
+    return meta.format
+  }
+  return null
+}
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+/**
+ * APNG 在首个 IDAT 之前带 acTL 块。libvips 读不出它的多帧，
+ * 压缩时会被悄悄压成单帧，所以导入阶段直接拦截。
+ */
+async function isApng(file: string): Promise<boolean> {
+  const handle = await fsp.open(file, 'r')
+  try {
+    const signature = Buffer.alloc(8)
+    await handle.read(signature, 0, 8, 0)
+    if (!signature.equals(PNG_SIGNATURE)) return false
+    const header = Buffer.alloc(8)
+    let offset = 8
+    for (;;) {
+      const { bytesRead } = await handle.read(header, 0, 8, offset)
+      if (bytesRead < 8) return false
+      const type = header.toString('latin1', 4, 8)
+      if (type === 'acTL') return true
+      if (type === 'IDAT' || type === 'IEND') return false
+      offset += 12 + header.readUInt32BE(0)
+    }
+  } finally {
+    await handle.close()
+  }
 }
 
 function overlayColors(): { color: string; symbolColor: string } {
@@ -112,6 +162,17 @@ async function runJob(projectId: string, imageId: string): Promise<void> {
       return
     }
     if (outcome.status === 'done') {
+      let previewPath: string | undefined
+      if (item.format === 'gif') {
+        // 压缩后的 GIF 不在界面里自动播放，结果卡片与对比视图统一用首帧静态图
+        const previewAbs = path.join(store.subDir(projectId, 'thumbs'), imageId + '-result.webp')
+        try {
+          await writeGifStill(outAbs, previewAbs)
+          previewPath = store.relOf(previewAbs)
+        } catch {
+          // 首帧生成失败不影响压缩结果，界面退回原 GIF
+        }
+      }
       store.updateImage(projectId, imageId, {
         status: 'done',
         error: undefined,
@@ -121,7 +182,8 @@ async function runJob(projectId: string, imageId: string): Promise<void> {
           size: outcome.size!,
           savedPercent: outcome.savedPercent!,
           durationMs: outcome.durationMs,
-          updatedAt: Date.now()
+          updatedAt: Date.now(),
+          previewPath
         }
       })
     } else {
@@ -155,15 +217,28 @@ async function importPaths(projectId: string, paths: string[]): Promise<ImportRe
         continue
       }
       if (!SUPPORTED_EXT.has(path.extname(src).toLowerCase())) {
-        rejected.push({ path: src, reason: '不支持的格式（仅 PNG / JPEG / WebP）' })
+        rejected.push({ path: src, reason: '不支持的格式（仅 PNG / JPEG / WebP / GIF / AVIF）' })
         continue
       }
       const meta = await sharp(src).metadata()
-      if (meta.format !== 'png' && meta.format !== 'jpeg' && meta.format !== 'webp') {
+      if (meta.format === 'heif' && meta.compression !== 'av1') {
+        rejected.push({ path: src, reason: '暂不支持 HEIC，请先转成 AVIF 或 JPEG' })
+        continue
+      }
+      const format = detectFormat(meta)
+      if (!format) {
         rejected.push({ path: src, reason: '无法识别的图片内容' })
         continue
       }
-      const format: ImageFormat = meta.format
+      if (format === 'png' && (await isApng(src))) {
+        rejected.push({ path: src, reason: '暂不支持动图 PNG（APNG）' })
+        continue
+      }
+      // 预编译的 sharp 只能写 8 位 AVIF，10/12 位输入无法无损重编码
+      if (format === 'avif' && meta.depth !== 'uchar') {
+        rejected.push({ path: src, reason: '暂不支持 10/12 位 AVIF' })
+        continue
+      }
       const id = randomUUID()
       const originalAbs = path.join(store.subDir(projectId, 'originals'), id + extOf(format))
       const thumbAbs = path.join(store.subDir(projectId, 'thumbs'), id + '.webp')
@@ -173,6 +248,16 @@ async function importPaths(projectId: string, paths: string[]): Promise<ImportRe
         .resize(400, 400, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 82 })
         .toFile(thumbAbs)
+      let stillPath: string | undefined
+      if (format === 'gif' && (meta.pages ?? 1) > 1) {
+        try {
+          const stillAbs = path.join(store.subDir(projectId, 'thumbs'), id + '-still.webp')
+          await writeGifStill(src, stillAbs)
+          stillPath = store.relOf(stillAbs)
+        } catch {
+          // 首帧生成失败退回原 GIF，不影响导入
+        }
+      }
 
       const item: ImageItem = {
         id,
@@ -183,6 +268,7 @@ async function importPaths(projectId: string, paths: string[]): Promise<ImportRe
         originalSize: stat.size,
         originalPath: store.relOf(originalAbs),
         thumbPath: store.relOf(thumbAbs),
+        stillPath,
         status: 'pending'
       }
       store.addImage(projectId, item)
@@ -261,7 +347,7 @@ function registerIpc(): void {
     const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow!, {
       title: '选择图片',
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp'] }]
+      filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif'] }]
     })
     if (canceled || filePaths.length === 0) return { added: [], rejected: [] } as ImportReport
     return importPaths(projectId, filePaths)
@@ -304,6 +390,44 @@ function registerIpc(): void {
   })
 }
 
+/**
+ * 旧数据里的 GIF 没有静态首帧，结果卡片会自己播起来：启动后在后台补生成，
+ * 失败就退回原 GIF，不影响使用。
+ */
+async function backfillGifStills(): Promise<void> {
+  for (const project of store.getProjects()) {
+    for (const { id } of project.images) {
+      const item = store.findImage(project.id, id)
+      if (!item || item.format !== 'gif' || item.status === 'compressing') continue
+
+      const srcAbs = store.resolveRel(item.originalPath)
+      if (!item.stillPath) {
+        try {
+          const meta = await sharp(srcAbs, { animated: true }).metadata()
+          if ((meta.pages ?? 1) > 1) {
+            const stillAbs = path.join(store.subDir(project.id, 'thumbs'), `${id}-still.webp`)
+            await writeGifStill(srcAbs, stillAbs)
+            store.updateImage(project.id, id, { stillPath: store.relOf(stillAbs) })
+          }
+        } catch {
+          // 补帧失败保持原样
+        }
+      }
+
+      // 补帧期间可能被重压覆盖，重新取当前结果
+      const result = store.findImage(project.id, id)?.result
+      if (!result || result.previewPath) continue
+      try {
+        const previewAbs = path.join(store.subDir(project.id, 'thumbs'), `${id}-result.webp`)
+        await writeGifStill(store.resolveRel(result.path), previewAbs)
+        store.setResultPreview(project.id, id, store.relOf(previewAbs))
+      } catch {
+        // 同上
+      }
+    }
+  }
+}
+
 // ---------- 应用生命周期 ----------
 
 protocol.registerSchemesAsPrivileged([
@@ -331,6 +455,7 @@ app.whenReady().then(() => {
 
   registerIpc()
   createWindow()
+  void backfillGifStills()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

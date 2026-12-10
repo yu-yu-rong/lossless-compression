@@ -145,9 +145,9 @@ export async function removeImages(projectId: string, imageIds: string[]): Promi
   const removed = project.images.filter((i) => ids.has(i.id))
   if (removed.length === 0) return
   project.images = project.images.filter((i) => !ids.has(i.id))
-  const files = removed.flatMap((i) => [i.originalPath, i.thumbPath, i.result?.path]).filter(
-    Boolean
-  ) as string[]
+  const files = removed
+    .flatMap((i) => [i.originalPath, i.thumbPath, i.stillPath, i.result?.path, i.result?.previewPath])
+    .filter(Boolean) as string[]
   await Promise.all(files.map((rel) => fsp.unlink(resolveRel(rel)).catch(() => {})))
   commit()
 }
@@ -160,5 +160,17 @@ export function updateImage(
   const item = findImage(projectId, imageId)
   if (!item) return
   Object.assign(item, patch)
+  commit()
+}
+
+/** 只补结果的静态首帧路径：后台补帧可能与重压并发，不能整体覆盖 result */
+export function setResultPreview(
+  projectId: string,
+  imageId: string,
+  previewPath: string
+): void {
+  const item = findImage(projectId, imageId)
+  if (!item?.result) return
+  item.result.previewPath = previewPath
   commit()
 }

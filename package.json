@@ -1,7 +1,7 @@
 {
   "name": "lossless-compression",
   "version": "0.1.0",
-  "description": "图鸭—— 默认无损、可选有损压缩率的图片压缩桌面应用（macOS / Windows，PNG / JPEG / WebP）",
+  "description": "图鸭—— 默认无损、可选有损压缩率的图片压缩桌面应用（macOS / Windows，PNG / JPEG / WebP / GIF / AVIF）",
   "main": "./out/main/index.js",
   "author": "y.rong",
   "license": "MIT",

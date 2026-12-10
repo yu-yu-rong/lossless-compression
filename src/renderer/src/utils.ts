@@ -15,6 +15,14 @@ export function imgUrl(rel: string, v?: number): string {
   return v == null ? base : `${base}?v=${v}`
 }
 
+const FORMAT_LABELS: Record<ImageFormat, string> = {
+  png: 'PNG',
+  jpeg: 'JPEG',
+  webp: 'WebP',
+  gif: 'GIF',
+  avif: 'AVIF'
+}
+
 export function formatLabel(format: ImageFormat): string {
-  return format === 'jpeg' ? 'JPEG' : format === 'webp' ? 'WebP' : 'PNG'
+  return FORMAT_LABELS[format]
 }
