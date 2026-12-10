@@ -1,0 +1,78 @@
+src/main/index.ts
+  s_1951467323f4ce::t_20db8a3f38a885 9
+  s_3c6c48c6455899::t_ebb7555f5c5651 24,27-34,38-79
+  s_3c6c48c6455899::t_7052e2d2100dc3 350
+  s_1951467323f4ce::t_c2163793c07343 458
+  s_1951467323f4ce::t_f598de37e4eae0 165-175,185-186
+  s_1951467323f4ce::t_d643d63982cc74 251-260,271
+  s_3c6c48c6455899::t_bc9f998b51b13e 220,224-229,233-239
+  s_1951467323f4ce::t_7d715e780cd590 393-430
+src/renderer/src/components/Sidebar.tsx
+  s_3c6c48c6455899::t_18056b0ec588e9 139
+src/renderer/src/utils.ts
+  s_3c6c48c6455899::t_0f2b2645933fb1 18-25,27
+src/shared/types.ts
+  s_3c6c48c6455899::t_4d51be1b879f95 1
+  s_1951467323f4ce::t_2611cf9401bc87 29-30
+  s_1951467323f4ce::t_39cc605fede070 43-44
+src/main/stills.ts
+  s_1951467323f4ce::t_29335968788594 1-10
+src/main/store.ts
+  s_1951467323f4ce::t_a59ba16ca5c082 165-176
+  s_1951467323f4ce::t_745d2bcee0809b 148-150
+package.json
+  s_3c6c48c6455899::t_17c87c974bdef3 4
+src/renderer/src/components/OriginalsPanel.tsx
+  s_3c6c48c6455899::t_1ddac9841c9e49 320
+  s_3c6c48c6455899::t_60d47ca57d504f 335
+src/renderer/src/components/ResultsPanel.tsx
+  s_1951467323f4ce::t_a179bde50590a9 99
+  s_1951467323f4ce::t_40344514489b1a 76-79,84
+  s_1951467323f4ce::t_6e8274720a8ac2 98,100-101
+README.md
+  s_3c6c48c6455899::t_791f818d1c7c0b 24
+  s_3c6c48c6455899::t_8e291036ac6e1b 25,27,31-33
+  s_3c6c48c6455899::t_10d07f231daf76 35
+  s_3c6c48c6455899::t_63a7dcea15d28c 9
+  s_1951467323f4ce::t_3506ff3e635656 14
+src/renderer/src/App.tsx
+  s_1951467323f4ce::t_1fb97922857fb7 28-29
+  s_1951467323f4ce::t_28117b1871ccd0 223-225
+  s_1951467323f4ce::t_9c56d0a414ec42 229-230
+src/renderer/src/components/CompareModal.tsx
+  s_1951467323f4ce::t_5f4a7f46facaf9 30-31
+  s_1951467323f4ce::t_99775fb9462de3 47
+  s_1951467323f4ce::t_994cf02e9cd5a2 163
+src/main/compress.ts
+  s_3c6c48c6455899::t_a52c948b0adfe7 30-32,34-37
+  s_3c6c48c6455899::t_292d70ca74c6a8 144-154,162-163,167-168,170-190
+  s_3c6c48c6455899::t_2c7ea78b96325e 22-29,33,38-41,44,47,49-53,77-84,87-88,105-112,131-141,159-160,165,249-252,258-259,263-268,270-277,279,285-286,300-303,307-308
+  s_3c6c48c6455899::t_fb2d12da87a1c7 309-310,312-323
+  s_3c6c48c6455899::t_bead368bcbd6c5 269
+  s_3c6c48c6455899::t_ae008d7fb4fce7 90,92
+  s_3c6c48c6455899::t_2f6a0814d93b32 42-43,45-46,48,54-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "331cb1e8f18017a3c72b6befe918d4b1695f6a70",
+  "prompts": {},
+  "sessions": {
+    "s_1951467323f4ce": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_i87mx6hbbykm",
+        "model": "auto"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_3c6c48c6455899": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_qjg5o71kajwr",
+        "model": "MiniMax-M4"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    }
+  }
+}
