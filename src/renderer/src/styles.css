@@ -68,6 +68,8 @@ textarea {
 .app {
   display: grid;
   grid-template-columns: 230px 1fr 1fr;
+  /* 行高锁定为窗口高度：auto 行会被内容撑高，栏内就失去滚动 */
+  grid-template-rows: minmax(0, 1fr);
   height: 100vh;
 }
 
@@ -95,6 +97,8 @@ textarea {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* 网格项默认 min-height: auto，会拒绝收缩到窗口高度 */
+  min-height: 0;
 }
 
 .drag-region {
@@ -186,6 +190,7 @@ textarea {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   background: var(--panel-bg);
 }
 
