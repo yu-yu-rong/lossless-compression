@@ -19,6 +19,7 @@ export interface CompressOutcome {
 }
 
 type Depth = 'uchar' | 'ushort'
+type ImageInput = string | Buffer
 
 /**
  * AVIF 编码很慢：无损用 effort 4（实测比 effort 2 再小 0.1%，1MP 图约 0.6 秒），
@@ -63,18 +64,19 @@ async function gifBuffer(
   return pipeline.toBuffer()
 }
 
-/** 调色板不足以保留透明度时逐级增加颜色数，不改变动画或透明背景。 */
+function gifAlpha(input: Buffer, animated: boolean): Promise<Buffer> {
+  return reader(input, animated).ensureAlpha().extractChannel('alpha').raw().toBuffer()
+}
+
+/** 从质量档位指定的调色板开始，找到能缩小体积又保留透明度和动画的结果。 */
 async function encodeGifLossy(
-  src: string,
-  input: sharp.Sharp,
+  original: Buffer,
+  meta: sharp.Metadata,
   quality: number,
-  tmp: string,
   animated: boolean
-): Promise<void> {
-  const [originalAlpha, originalSize] = await Promise.all([
-    reader(src, animated).ensureAlpha().extractChannel('alpha').raw().toBuffer(),
-    fsp.stat(src).then((stat) => stat.size)
-  ])
+): Promise<Buffer | undefined> {
+  const input = reader(original, animated)
+  let originalAlpha: Buffer | undefined
   const slack = (100 - quality) / 100
   for (let bits = gifPaletteBits(quality); bits <= 8; bits++) {
     const options: sharp.GifOptions = {
@@ -88,43 +90,39 @@ async function encodeGifLossy(
       gifBuffer(input.clone(), { ...options, reuse: true }, bits),
       gifBuffer(input.clone(), { ...options, reuse: false }, bits)
     ])
+    if (results[0].status === 'rejected' && results[1].status === 'rejected') {
+      throw results[0].reason
+    }
     const candidates = results
       .filter((result): result is PromiseFulfilledResult<Buffer> => result.status === 'fulfilled')
       .map((result) => result.value)
       .sort((a, b) => a.length - b.length)
-    if (candidates.length === 0) {
-      const failed = results[0] as PromiseRejectedResult
-      throw failed.reason
-    }
 
     for (const candidate of candidates) {
-      if (candidate.length >= originalSize) {
-        await encodeGifLossless(src, tmp, 'uchar', animated)
-        return
-      }
-      await fsp.writeFile(tmp, candidate)
-      if (animated && (await animationMismatch(src, tmp)) !== null) continue
-      const alpha = await reader(tmp, animated).ensureAlpha().extractChannel('alpha').raw().toBuffer()
-      if (originalAlpha.equals(alpha)) return
+      // 调色板更大不一定使 GIF 更大：量化后的帧差分和 LZW 压缩率也会变化。
+      if (candidate.length >= original.length) break
+      if (animated && animationMismatch(meta, await sharp(candidate).metadata()) !== null) continue
+      originalAlpha ??= await gifAlpha(original, animated)
+      if (originalAlpha.equals(await gifAlpha(candidate, animated))) return candidate
     }
   }
-  await encodeGifLossless(src, tmp, 'uchar', animated)
 }
 
 /** 动图（GIF / 动图 WebP）必须按全部帧读写，否则会被悄悄压成单帧 */
-function reader(file: string, animated: boolean): sharp.Sharp {
-  return animated ? sharp(file, { animated: true }) : sharp(file)
+function reader(input: ImageInput, animated: boolean): sharp.Sharp {
+  return animated ? sharp(input, { animated: true }) : sharp(input)
 }
 
-async function rawPixels(
-  file: string,
-  depth: Depth,
-  animated: boolean
-): Promise<{ data: Buffer; width: number; height: number }> {
-  const input = reader(file, animated)
+interface RawPixels {
+  data: Buffer
+  width: number
+  height: number
+}
+
+async function rawPixels(input: ImageInput, depth: Depth, animated: boolean): Promise<RawPixels> {
   // 16 位图必须显式走 16 位颜色空间，否则 sharp 默认管线会把样本降成 8 位
-  const image = depth === 'ushort' ? input.toColourspace('rgb16') : input
-  const { data, info } = await image
+  const { data, info } = await reader(input, animated)
+    .toColourspace(depth === 'ushort' ? 'rgb16' : 'srgb')
     .ensureAlpha()
     .raw({ depth })
     .toBuffer({ resolveWithObject: true })
@@ -136,114 +134,88 @@ async function rawPixels(
  * 两侧 alpha 都为 0 的像素只比 alpha：全透明像素的 RGB 不可见，
  * 而 WebP 无损编码会改写它们，不能因此判定失败。
  */
-async function pixelsIdentical(
-  a: string,
-  b: string,
-  depth: Depth,
-  animated: boolean
-): Promise<boolean> {
-  const ra = await rawPixels(a, depth, animated)
-  const rb = await rawPixels(b, depth, animated)
-  if (ra.width !== rb.width || ra.height !== rb.height) return false
-  if (ra.data.equals(rb.data)) return true
+function pixelsIdentical(a: RawPixels, b: RawPixels, depth: Depth): boolean {
+  if (a.width !== b.width || a.height !== b.height || a.data.length !== b.data.length) return false
+  if (a.data.equals(b.data)) return true
 
   const step = depth === 'ushort' ? 2 : 1
   const sample = (buf: Buffer, offset: number): number =>
     step === 2 ? buf.readUInt16LE(offset) : buf[offset]
-  for (let i = 0; i + 4 * step <= ra.data.length; i += 4 * step) {
-    const alphaA = sample(ra.data, i + 3 * step)
-    const alphaB = sample(rb.data, i + 3 * step)
+  for (let i = 0; i < a.data.length; i += 4 * step) {
+    const alphaA = sample(a.data, i + 3 * step)
+    const alphaB = sample(b.data, i + 3 * step)
     if (alphaA !== alphaB) return false
     if (alphaA === 0) continue
     for (let c = 0; c < 3; c++) {
-      if (sample(ra.data, i + c * step) !== sample(rb.data, i + c * step)) return false
+      if (sample(a.data, i + c * step) !== sample(b.data, i + c * step)) return false
     }
   }
   return true
 }
 
 /** 动图的帧数、帧高、帧延时与循环次数必须保持一致，否则播放效果就变了 */
-async function animationMismatch(a: string, b: string): Promise<string | null> {
-  const [ma, mb] = await Promise.all([
-    sharp(a, { animated: true }).metadata(),
-    sharp(b, { animated: true }).metadata()
-  ])
-  if ((ma.pages ?? 1) !== (mb.pages ?? 1)) return '帧数不一致'
-  if (ma.width !== mb.width) return '帧宽不一致'
-  if ((ma.pageHeight ?? ma.height) !== (mb.pageHeight ?? mb.height)) return '帧高不一致'
-  if ((ma.loop ?? 0) !== (mb.loop ?? 0)) return '循环次数不一致'
-  if (JSON.stringify(ma.delay ?? []) !== JSON.stringify(mb.delay ?? [])) return '帧延时不一致'
+function animationMismatch(a: sharp.Metadata, b: sharp.Metadata): string | null {
+  if ((a.pages ?? 1) !== (b.pages ?? 1)) return '帧数不一致'
+  if (a.width !== b.width) return '帧宽不一致'
+  if ((a.pageHeight ?? a.height) !== (b.pageHeight ?? b.height)) return '帧高不一致'
+  if ((a.loop ?? 0) !== (b.loop ?? 0)) return '循环次数不一致'
+  const delaysA = a.delay ?? []
+  const delaysB = b.delay ?? []
+  if (delaysA.length !== delaysB.length || delaysA.some((delay, i) => delay !== delaysB[i])) {
+    return '帧延时不一致'
+  }
   return null
 }
 
-/** 校验压缩结果是否真正无损：通过返回 null，否则返回不一致的原因 */
-async function losslessMismatch(
-  src: string,
-  tmp: string,
-  depth: Depth,
-  animated: boolean
-): Promise<string | null> {
-  if (!(await pixelsIdentical(src, tmp, depth, animated))) return '像素不一致'
-  return animated ? animationMismatch(src, tmp) : null
-}
-
-async function ensureLossless(
-  src: string,
-  tmp: string,
-  format: ImageFormat,
-  depth: Depth,
-  animated: boolean
-): Promise<void> {
-  let reason = await losslessMismatch(src, tmp, depth, animated)
-  if (reason === null) return
-  // 自研 PNG 编码器理论上逐像素一致；万一校验不过，退回 libvips 保守编码再比一次
-  if (format === 'png' && !animated) {
-    await encodePngSafe(src, tmp)
-    reason = await losslessMismatch(src, tmp, depth, animated)
-    if (reason === null) return
+function losslessValidator(
+  source: ImageInput,
+  meta: sharp.Metadata,
+  animated: boolean,
+  decodedSource?: RawPixels
+) {
+  const depth: Depth = meta.depth === 'ushort' ? 'ushort' : 'uchar'
+  let originalPixels = decodedSource
+  return async (candidate: ImageInput): Promise<string | null> => {
+    if (animated) {
+      const reason = animationMismatch(meta, await sharp(candidate).metadata())
+      if (reason !== null) return reason
+    }
+    originalPixels ??= await rawPixels(source, depth, animated)
+    const candidatePixels = await rawPixels(candidate, depth, animated)
+    return pixelsIdentical(originalPixels, candidatePixels, depth) ? null : '像素不一致'
   }
-  throw new Error(`无损校验未通过：压缩前后${reason}`)
 }
 
 /** 保留原始图像数据作为无损候选，再尝试两种重编码，取通过校验的最小结果。 */
 async function encodeGifLossless(
-  src: string,
-  tmp: string,
-  depth: Depth,
+  original: Buffer,
+  meta: sharp.Metadata,
   animated: boolean
-): Promise<void> {
-  const original = await fsp.readFile(src)
+): Promise<Buffer | undefined> {
+  const validate = losslessValidator(original, meta, animated)
   const stripped = stripGifMetadata(original)
-  await fsp.writeFile(tmp, stripped)
-  if (stripped.length !== original.length) {
-    const reason = await losslessMismatch(src, tmp, depth, animated)
+  let best = original
+  if (stripped.length < original.length) {
+    const reason = await validate(stripped)
     if (reason !== null) throw new Error(`GIF 元数据精简后${reason}`)
+    best = stripped
   }
 
-  let bestSize = stripped.length
-  let encodedCount = 0
+  let encoded = false
   let firstError: unknown
-  const alt = tmp + '.alt'
-  try {
-    for (const options of GIF_LOSSLESS_CANDIDATES) {
-      let candidate: Buffer
-      try {
-        candidate = await gifBuffer(reader(src, animated), options)
-      } catch (error) {
-        firstError ??= error
-        continue
-      }
-      encodedCount++
-      if (candidate.length >= bestSize) continue
-      await fsp.writeFile(alt, candidate)
-      if ((await losslessMismatch(src, alt, depth, animated)) !== null) continue
-      await fsp.rename(alt, tmp)
-      bestSize = candidate.length
+  for (const options of GIF_LOSSLESS_CANDIDATES) {
+    let candidate: Buffer
+    try {
+      candidate = await gifBuffer(reader(original, animated), options)
+    } catch (error) {
+      firstError ??= error
+      continue
     }
-    if (encodedCount === 0) throw firstError
-  } finally {
-    await fsp.unlink(alt).catch(() => {})
+    encoded = true
+    if (candidate.length < best.length && (await validate(candidate)) === null) best = candidate
   }
+  if (!encoded && best === original) throw firstError
+  return best === original ? undefined : best
 }
 
 function runJpegtran(
@@ -298,18 +270,17 @@ async function encodeJpegLossless(jpegtranBin: string, src: string, tmp: string)
 }
 
 /**
- * 有损重编码：质量 q（10-100）越低体积越小。
- * - PNG：调色板量化，按质量档位选能达到目标误差的最小调色板（照片可缩小数倍）
+ * 有损重编码：质量 q（10-100）越低通常体积越小。
+ * - PNG：少色图用精确调色板；复杂图按质量和局部反差量化，平滑区保留较高精度
  * - JPEG：mozjpeg 重编码（同等质量下比常规编码更小）
  * - WebP：有损模式
- * - GIF：减调色板并放宽帧间误差
  * - AVIF：有损模式，中低质量用 4:2:0（同质量下体积约为 4:4:4 的三分之一）
  * rotate() 先把 EXIF 方向烘焙进像素，避免剥离元数据后画面转向；动图没有 EXIF 方向，
  * 且多帧会拼成一条长图，不能转。
  */
 async function encodeLossy(
   src: string,
-  format: ImageFormat,
+  format: Exclude<ImageFormat, 'gif'>,
   quality: number,
   tmp: string,
   animated: boolean
@@ -318,11 +289,9 @@ async function encodeLossy(
     await encodePngLossy(src, quality, tmp)
     return
   }
-  const input = animated ? sharp(src, { animated: true }) : sharp(src).rotate()
+  const input = animated ? reader(src, true) : sharp(src).rotate()
   if (format === 'jpeg') {
     await input.jpeg({ quality, mozjpeg: true }).toFile(tmp)
-  } else if (format === 'gif') {
-    await encodeGifLossy(src, input, quality, tmp, animated)
   } else if (format === 'avif') {
     await input
       .avif({
@@ -354,34 +323,53 @@ export async function compressFile(
   const tmp = outPath + '.tmp'
   try {
     const meta = await sharp(src).metadata()
-    const depth: Depth = meta.depth === 'ushort' ? 'ushort' : 'uchar'
-    // 动图要整段读写并校验帧数与时序，否则结果会被悄悄压成单帧
     const animated = (meta.pages ?? 1) > 1
+    const lossy = settings.mode === 'lossy'
+    const quality = Math.min(100, Math.max(10, Math.round(settings.quality)))
+    let originalSize: number
+    let newSize: number
 
-    if (settings.mode === 'lossy') {
-      const quality = Math.min(100, Math.max(10, Math.round(settings.quality)))
-      await encodeLossy(src, format, quality, tmp, animated)
-    } else if (format === 'gif') {
-      // GIF 无损自带候选与校验，失败时直接抛错，不需要再走通用校验
-      await encodeGifLossless(src, tmp, depth, animated)
+    if (format === 'gif') {
+      const original = await fsp.readFile(src)
+      let candidate = lossy ? await encodeGifLossy(original, meta, quality, animated) : undefined
+      candidate ??= await encodeGifLossless(original, meta, animated)
+      if (!candidate) return { status: 'optimal', durationMs: Date.now() - started }
+      await fsp.writeFile(tmp, candidate)
+      originalSize = original.length
+      newSize = candidate.length
     } else {
-      if (format === 'jpeg') {
+      originalSize = (await fsp.stat(src)).size
+      let originalPixels: RawPixels | undefined
+      if (lossy) {
+        await encodeLossy(src, format, quality, tmp, animated)
+      } else if (format === 'jpeg') {
         await encodeJpegLossless(jpegtranBin, src, tmp)
       } else if (format === 'png') {
-        // 注意：PNG 的 effort/quality/palette 选项会隐式开启有损调色板量化，
-        // 无损只能用自研编码器（精确调色板 / 灰度 / 位深缩减）与 libvips 的纯 zlib 编码
-        await encodePngLossless(src, tmp)
+        // Sharp 的 effort/quality/palette 会隐式开启有损调色板量化。
+        if (meta.depth === 'uchar' && !animated) {
+          originalPixels = await rawPixels(src, 'uchar', false)
+          const { width, height, data } = originalPixels
+          await encodePngLossless(width, height, data, tmp)
+        } else {
+          await encodePngSafe(src, tmp, meta)
+        }
       } else if (format === 'avif') {
         await sharp(src).avif({ lossless: true, effort: AVIF_LOSSLESS_EFFORT }).toFile(tmp)
       } else {
         await reader(src, animated).webp({ lossless: true, effort: 6 }).toFile(tmp)
       }
-      await ensureLossless(src, tmp, format, depth, animated)
+      newSize = (await fsp.stat(tmp)).size
+      if (!lossy && newSize < originalSize) {
+        const validate = losslessValidator(src, meta, animated, originalPixels)
+        let reason = await validate(tmp)
+        if (reason !== null && format === 'png' && originalPixels) {
+          await encodePngSafe(src, tmp, meta)
+          newSize = (await fsp.stat(tmp)).size
+          reason = newSize < originalSize ? await validate(tmp) : null
+        }
+        if (reason !== null) throw new Error(`无损校验未通过：压缩前后${reason}`)
+      }
     }
-
-    // 校验可能触发回退重编码，体积要在校验之后取
-    const originalSize = (await fsp.stat(src)).size
-    const newSize = (await fsp.stat(tmp)).size
 
     if (newSize >= originalSize) {
       await fsp.unlink(tmp)

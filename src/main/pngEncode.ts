@@ -51,7 +51,7 @@ export interface PngSpec {
   palette?: number[][]
 }
 
-function paeth(a: number, b: number, c: number): number {
+export function paeth(a: number, b: number, c: number): number {
   const p = a + b - c
   const pa = Math.abs(p - a)
   const pb = Math.abs(p - b)
@@ -150,9 +150,8 @@ export function packBits(
 }
 
 /**
- * 写出 PNG：无滤波与自适应滤波各压一次取更小，
- * 胜出的那份再试一次 Z_FILTERED（对已滤波数据通常还能再省一点）。
- * 索引色的字节是调色板下标，滤波只会破坏规律，实测恒为不滤波更小，所以只压一次。
+ * 写出 PNG：在无滤波与自适应滤波之间选体积更小的编码，
+ * 小图额外试 Z_FILTERED。8 位索引色也可以从滤波获益，例如相邻行有相同的图案。
  */
 export function encodePng(spec: PngSpec): Buffer {
   const { width, height, colorType, bitDepth, data, palette } = spec
@@ -179,6 +178,11 @@ export function encodePng(spec: PngSpec): Buffer {
       strategy: zlib.constants.Z_FILTERED
     })
     if (filtered.length < idat.length) idat = filtered
+    if (colorType === 3 && bitDepth === 8) {
+      const adaptiveRaw = filterScanlines(data, stride, bpp, height, true)
+      const adaptive = zlib.deflateSync(adaptiveRaw, { ...DEFLATE_BASE, level: 6 })
+      if (adaptive.length < idat.length) idat = adaptive
+    }
   }
 
   const ihdr = Buffer.alloc(13)

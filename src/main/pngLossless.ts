@@ -7,11 +7,15 @@ import { encodeIndexedPng, encodePng, packBits } from './pngEncode'
  * - 颜色数 ≤ 256：精确调色板 + 最小位深（截图 / 图标 / 纯色图能省一大截）
  * - 纯灰度：灰度颜色类型，值可被 255/(2^d-1) 整除时再降位深（遮罩 / 线稿可降到 1bit）
  * - 全不透明的 alpha 通道直接丢掉（很多 PNG 带着一个恒为 255 的冗余通道）
- * - 其余：真彩色，libvips 两种滤波各编一次
+ * - 8 位索引色的小图也比较一次真彩色：RGB 滤波能保留调色板下标没有的通道规律
+ * - 真彩图：libvips 两种滤波各编一次
  * 16 位深度的图走 libvips 的 16 位管线，避免被默认管线降成 8 位。
  */
 
 const MAX_PALETTE = 256
+// 索引色已经很紧凑时，额外编码的收益通常难以抵消耗时。
+const TRUECOLOR_SEARCH_LIMIT = 1024 * 1024
+const MIN_INDEXED_BYTES_PER_PIXEL = 1 / 64
 
 interface Analysis {
   /** 唯一色（RGBA 打包）→ 调色板下标；颜色数超过 256 时为 null */
@@ -21,7 +25,7 @@ interface Analysis {
   hasAlpha: boolean
 }
 
-function analyze(rgba: Buffer): Analysis {
+export function analyzePngPixels(rgba: Buffer): Analysis {
   const paletteIndex = new Map<number, number>()
   let tooMany = false
   let gray = true
@@ -96,7 +100,8 @@ function grayCandidate(width: number, height: number, rgba: Buffer, hasAlpha: bo
     values[p * samples] = rgba[i]
     if (hasAlpha) values[p * samples + 1] = rgba[i + 3]
   }
-  const depth = minSampleDepth(values)
+  // PNG 灰度 + alpha（颜色类型 4）不支持低于 8 位的样本。
+  const depth = hasAlpha ? 8 : minSampleDepth(values)
   if (depth < 8) {
     const step = 255 / ((1 << depth) - 1)
     for (let i = 0; i < values.length; i++) values[i] /= step
@@ -130,8 +135,7 @@ function depthPipeline(src: string, meta: sharp.Metadata): sharp.Sharp {
  * 保守编码：只用 libvips 的两种滤波策略各编一次取更小。
  * 16 位深度走这里；自研编码结果校验不过时也回退到这里。
  */
-export async function encodePngSafe(src: string, tmp: string): Promise<void> {
-  const meta = await sharp(src).metadata()
+export async function encodePngSafe(src: string, tmp: string, meta: sharp.Metadata): Promise<void> {
   const input = depthPipeline(src, meta)
   const alt = tmp + '.alt'
   try {
@@ -144,29 +148,39 @@ export async function encodePngSafe(src: string, tmp: string): Promise<void> {
   }
 }
 
-/** 无损 PNG 的最优编码，写到 tmp */
-export async function encodePngLossless(src: string, tmp: string): Promise<void> {
-  const meta = await sharp(src).metadata()
-  if (meta.depth !== 'uchar') {
-    await encodePngSafe(src, tmp)
-    return
-  }
-
-  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  const { width, height } = info
-  const { paletteIndex, gray, hasAlpha } = analyze(data)
+/** 从已解码的 8 位 RGBA 像素生成最小的 PNG 候选。 */
+export async function encodePngLossless(
+  width: number,
+  height: number,
+  rgba: Buffer,
+  tmp: string,
+  { paletteIndex, gray, hasAlpha } = analyzePngPixels(rgba)
+): Promise<void> {
   const candidates: Buffer[] = []
 
-  if (paletteIndex) candidates.push(indexedCandidate(width, height, data, paletteIndex))
-  if (gray) candidates.push(grayCandidate(width, height, data, hasAlpha))
-  if (!paletteIndex && !gray) {
-    // 真彩色交给 libvips（zlib-ng 比 Node 自带 zlib 快得多），两种滤波各编一次
-    const pixels = hasAlpha ? data : stripAlpha(data)
+  let tryTruecolor = !paletteIndex
+  if (paletteIndex) {
+    const indexed = indexedCandidate(width, height, rgba, paletteIndex)
+    candidates.push(indexed)
+    const pixelCount = width * height
+    tryTruecolor =
+      paletteIndex.size > 16 &&
+      pixelCount <= TRUECOLOR_SEARCH_LIMIT &&
+      indexed.length > pixelCount * MIN_INDEXED_BYTES_PER_PIXEL
+  }
+  if (gray) candidates.push(grayCandidate(width, height, rgba, hasAlpha))
+  if (!gray && tryTruecolor) {
+    const pixels = hasAlpha ? rgba : stripAlpha(rgba)
     const input = sharp(pixels, { raw: { width, height, channels: hasAlpha ? 4 : 3 } })
     candidates.push(
-      await input.clone().png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer(),
-      await input.clone().png({ compressionLevel: 9, adaptiveFiltering: false }).toBuffer()
+      await input
+        .clone()
+        .png({ compressionLevel: paletteIndex ? 6 : 9, adaptiveFiltering: true })
+        .toBuffer()
     )
+    if (!paletteIndex) {
+      candidates.push(await input.png({ compressionLevel: 9, adaptiveFiltering: false }).toBuffer())
+    }
   }
 
   let best = candidates[0]
