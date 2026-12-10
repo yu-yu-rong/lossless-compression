@@ -1,0 +1,122 @@
+src/main/compress.ts
+  s_18d9d24289f1ba::t_278d739ba87b93 5,20-28,30,32,35-73,76-81,85,104-105,108-119,151,166-167,172,175
+  s_18d9d24289f1ba::t_753d2accf5882b 129
+  s_18d9d24289f1ba::t_505cb897558e3a 181-183
+src/shared/types.ts
+  s_85da1ba87d3f8a::t_32999b366ba8f7 27-28
+src/renderer/src/utils.ts
+  s_aa1956b759953a::t_2a4ad82da90f4a 3-5
+  s_85da1ba87d3f8a::t_dc32ad0d8c0bf4 12-15
+src/main/pngEncode.ts
+  s_18d9d24289f1ba::t_f7d24bb07143c1 50
+  s_18d9d24289f1ba::t_6533eaf1199835 217-218,221-222
+  s_18d9d24289f1ba::t_874e68ca27e282 37,39-40
+  s_18d9d24289f1ba::t_f1c1954d661fc8 152-154,156,176-182
+  s_18d9d24289f1ba::t_85abf3d42f41a8 1-4,6-36,38,41-49,51-151,157-165,183-195,197-216,219-220,223-240
+  s_18d9d24289f1ba::t_bf0a11fd467f18 155,166-175
+  s_18d9d24289f1ba::t_432780501fa7b5 196
+  s_18d9d24289f1ba::t_7387dc149428df 5
+src/renderer/src/styles.css
+  s_aa1956b759953a::t_cd077ad8af1d58 396-405
+  s_aa1956b759953a::t_ad13ba67f58ad7 430,433,445-459
+  s_aa1956b759953a::t_34aaee300aa885 246
+  s_aa1956b759953a::t_c0aade268b073e 251-278
+  s_898dcd31426b05::t_1e179515b49cde 554,557-562,565-582,584-612
+src/main/index.ts
+  s_aa1956b759953a::t_0b6f33df85dc66 275-277
+  s_85da1ba87d3f8a::t_d15617bbbef942 123-124
+src/renderer/src/App.tsx
+  s_aa1956b759953a::t_8b1d81a2b76aae 10
+  s_aa1956b759953a::t_e770130737e313 40-47
+  s_aa1956b759953a::t_44e87ccf74ed2e 115-151
+  s_aa1956b759953a::t_6b1eae4e9deca7 226-229,237-238
+src/main/store.ts
+  s_aa1956b759953a::t_0c623f49ee63d2 138-141,144-150
+src/renderer/src/components/ThumbSizePicker.tsx
+  s_aa1956b759953a::t_b26e6be614bda2 1-26
+src/renderer/src/components/ResultsPanel.tsx
+  s_aa1956b759953a::t_05ed1db1a505fe 8,10,17-18,27-28
+  s_85da1ba87d3f8a::t_18fa1861c1e28b 75-76
+  s_aa1956b759953a::t_0091c915d7e7a3 69
+  s_85da1ba87d3f8a::t_75b9ba51344320 89,92
+  s_aa1956b759953a::t_99030e75f53abd 166
+src/main/pngLossless.ts
+  s_18d9d24289f1ba::t_b2dfe2f82bb7e7 1-8,12-120,127-133,136-137,140-162,164,166-177
+  s_18d9d24289f1ba::t_dd53c7740b5adb 126
+  s_18d9d24289f1ba::t_77774f1ca33d2b 10
+  s_18d9d24289f1ba::t_b11699ff21e1a5 163,165
+  s_18d9d24289f1ba::t_bd700bf70b05fa 9,11,121-125,134-135,138-139
+README.md
+  s_18d9d24289f1ba::t_6814e1ee810399 21-22,25
+src/main/pngQuantize.ts
+  s_18d9d24289f1ba::t_70505d010ecdfc 244
+  s_18d9d24289f1ba::t_56ae1882fadbdd 365
+  s_18d9d24289f1ba::t_fc3726b70e1389 245-246,253-272,278,305
+  s_18d9d24289f1ba::t_a50c0ee7976850 3,9,13-14,17-22,28-32,35-66,69-70,73-98,100-102,104-106,108-112,115,117,121-150,153,275-277,279-303,308-328,330,361,371,373
+  s_18d9d24289f1ba::t_ec30e456f59ab1 26
+  s_18d9d24289f1ba::t_6b7bce58bf76c5 6-8,10-12,25,157-171,173-174,176-206,209-221,229-242,331-333,335-338,362-364,366-370
+  s_18d9d24289f1ba::t_3105e318693a60 23-24
+  s_18d9d24289f1ba::t_d0cf1e8ed148ee 99,107,114,116,118-120
+  s_18d9d24289f1ba::t_b12dee057a625f 207-208,224-228,247-248
+  s_18d9d24289f1ba::t_a7fe1eefd8f10f 334,339
+src/preload/index.d.ts
+  s_aa1956b759953a::t_c21b0d5facb9e0 12
+src/renderer/src/components/OriginalsPanel.tsx
+  s_aa1956b759953a::t_f0cf2cef9af2fa 339,358-363
+  s_aa1956b759953a::t_0ed22d50c8838e 209-217,220-242
+  s_aa1956b759953a::t_01c095740890a0 131-134,138,145-168
+  s_aa1956b759953a::t_74d411ac4d03f1 1,6,19,26,28,39-42
+  s_aa1956b759953a::t_d006a0c63f0123 404
+src/renderer/src/components/Lightbox.tsx
+  s_898dcd31426b05::t_510fac056bce23 116,119-120,123-124
+  s_898dcd31426b05::t_7b9b54d9d17295 187
+  s_898dcd31426b05::t_aea29579b8130e 1-10,19-35,37,39-40,43-54,57-74,76,78-82,84-87,89,91-95,97-115,117-118,121-122,125-186,188-218,235-265,267-296,304
+  s_898dcd31426b05::t_69354f037578d8 266
+  s_898dcd31426b05::t_ae6538f3e4df62 55-56
+  s_898dcd31426b05::t_bca6af296f3a70 75,83,88
+  s_898dcd31426b05::t_6b8245f4e7bdae 41-42
+  s_898dcd31426b05::t_318d7a4498e97a 77,90,96
+  s_898dcd31426b05::t_43d7c45997426a 36
+src/preload/index.ts
+  s_aa1956b759953a::t_1d6dc60f8b2228 17-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "6e1e13a8b66ddb6af0cd89ae8e10e9b8f46bbc60",
+  "prompts": {},
+  "sessions": {
+    "s_18d9d24289f1ba": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_cih9un3b0f4i",
+        "model": "MiniMax-M4"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_85da1ba87d3f8a": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_8geassrd1152",
+        "model": "qwen4-max"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_898dcd31426b05": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_j76nppanhgcp",
+        "model": "MiniMax-M4"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_aa1956b759953a": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_wtsg1yqwulf2",
+        "model": "qwen4-max"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    }
+  }
+}
