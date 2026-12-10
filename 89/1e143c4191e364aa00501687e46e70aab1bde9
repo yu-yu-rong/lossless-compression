@@ -1,0 +1,66 @@
+README.md
+  s_59a0170b3bbc1d::t_546f6a0d29ba92 27
+  s_cdede9ba663591::t_6313b4e61434ab 21
+  s_59a0170b3bbc1d::t_b30c336cd3f591 24
+src/main/pngLossless.ts
+  s_cdede9ba663591::t_70e9342898154a 156-157
+  s_cdede9ba663591::t_579de7db0cc136 161-170,176-179
+  s_cdede9ba663591::t_46185d71426956 138
+  s_cdede9ba663591::t_adec7d9c38437d 151-155,158,171-173,181-183
+  s_cdede9ba663591::t_bdea4a150be0fa 10-11
+  s_cdede9ba663591::t_3387a40720c397 28
+  s_cdede9ba663591::t_98b2bd2c5d5ab2 16-18
+  s_59a0170b3bbc1d::t_e2fb4b1478c821 103-104
+src/main/pngEncode.ts
+  s_59a0170b3bbc1d::t_ddd9878eaccec3 181-182,184-185
+  s_cdede9ba663591::t_670e9bf98ec628 54
+  s_59a0170b3bbc1d::t_85cbfad88eb1e3 153-154
+  s_59a0170b3bbc1d::t_638f4d8218e619 183
+src/main/compress.ts
+  s_59a0170b3bbc1d::t_521c66fc8ffbfc 22
+  s_cdede9ba663591::t_fc7f0d64f7dcfb 342,349-355,363,365-366
+  s_cdede9ba663591::t_fe20ba7f0ec76b 273
+  s_59a0170b3bbc1d::t_f69119b9dd2b31 327-330,332-339,341,343-345,348,361-362,364,367-371
+  s_cdede9ba663591::t_7eed6d13c93801 274
+  s_59a0170b3bbc1d::t_d2e74435a32916 67-71,73-74,77-79,93-95,102-106,112-113,116-122,124-125
+  s_59a0170b3bbc1d::t_7bc6a9e60da49c 137-139,144-146,150,157-166,176,178-185,191-192,194-195,197-199,201,204,206-212,214-215,217-218
+  s_cdede9ba663591::t_8db21642c3c458 170-175,177
+  s_59a0170b3bbc1d::t_6abb3f40f5a5ba 283,292
+src/main/pngQuantize.ts
+  s_cdede9ba663591::t_bc66207e002c1a 82
+  s_cdede9ba663591::t_2172d22cd03107 10-15
+  s_cdede9ba663591::t_b20c8dfeeab4c6 7-8
+  s_cdede9ba663591::t_ac4541708e0244 44-52,58-65
+  s_cdede9ba663591::t_24898f37bf1009 6,18-21,30-31,37-38,74-76,81,112-114,123-124
+  s_cdede9ba663591::t_1f2db331990adc 39-43,53-54,56-57
+  s_cdede9ba663591::t_186794d0f13f9d 22-29
+  s_cdede9ba663591::t_2c922bd76cbcbb 72,78-80
+  s_cdede9ba663591::t_2bbd6e960bc33b 2-5,9,32-36,55,77,108,122
+  s_cdede9ba663591::t_e80da50a92fc77 96-102,104
+  s_cdede9ba663591::t_253fd7a07f170e 83-90,92-94
+  s_cdede9ba663591::t_d880ab3c6390a2 66-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "891e143c4191e364aa00501687e46e70aab1bde9",
+  "prompts": {},
+  "sessions": {
+    "s_59a0170b3bbc1d": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_35c4kkg9s1mi",
+        "model": "gpt-6.2-sol-aws"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_cdede9ba663591": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_rtf6xfmldpq8",
+        "model": "gpt-6.2-sol-aws"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    }
+  }
+}
