@@ -1,0 +1,46 @@
+src/renderer/src/styles.css
+  s_d1533c567baa64::t_2dd7698fba1b95 576-577
+  s_d1533c567baa64::t_161a7a459c4e76 629,631-643,645-646,650-651,654-655,661
+  s_bf6a61ef878e5e::t_ed23b83eaf4980 670
+  s_d1533c567baa64::t_fc70b94bc55b3d 627-628,630,644,647-649,652-653,656-660,662-669
+src/renderer/src/App.tsx
+  s_d1533c567baa64::t_3e975be97208a5 266,269
+  s_d1533c567baa64::t_ca98be1c89bfb9 217-229
+  s_d1533c567baa64::t_4762e1c93c449e 4,10,12,20-27
+  s_d1533c567baa64::t_1071d88257fc18 52
+src/renderer/src/components/Lightbox.tsx
+  s_d1533c567baa64::t_e42229f8b290c3 1-2,11,21-34,42,46,107,133,143
+src/renderer/src/components/ResultsPanel.tsx
+  s_d1533c567baa64::t_77d64452063237 141-149
+  s_d1533c567baa64::t_b412719526030f 5-6,8,21,31-32
+src/renderer/src/hooks/useStageView.ts
+  s_d1533c567baa64::t_13eac2875ddefe 23-38,49,53-54,58-59,61,63,69,71-72,75-76,79,83-84,90,126,128,134,179-219
+  s_d1533c567baa64::t_29cad8a154514b 1-22,39-48,50-52,55-57,60,62,64-68,70,73-74,77-78,80-82,85-89,91-125,127,129-133,135-178,220
+src/renderer/src/components/CompareModal.tsx
+  s_d1533c567baa64::t_fe36291da25e63 1-2,11-18,28,34-35,47-51,64,66-67,69-73,76-92,94-96,134,145,150-157,178,180-183,190,192-203
+  s_d1533c567baa64::t_a807896d70fd2c 3-10,19-27,29-33,36-46,52-63,65,68,74-75,93,97-133,135-144,146-149,158-177,179,184-189,191,204-250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "33e1b261a3bf892148b05b79e0a154b3359328d3",
+  "prompts": {},
+  "sessions": {
+    "s_bf6a61ef878e5e": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_1pi9hbhav8kv",
+        "model": "auto"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_d1533c567baa64": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_5og3p0rgebsb",
+        "model": "MiniMax-M4"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    }
+  }
+}
