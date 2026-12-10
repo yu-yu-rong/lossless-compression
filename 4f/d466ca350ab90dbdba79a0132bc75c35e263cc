@@ -1,0 +1,68 @@
+src/main/stills.ts
+  s_bfcb389d2fd87d::t_52c63961c8e249 4
+src/renderer/src/components/ResultsPanel.tsx
+  s_bfcb389d2fd87d::t_9092d342616fe4 78,80
+src/renderer/src/components/CompareModal.tsx
+  s_bfcb389d2fd87d::t_d987204ee1ab5b 160
+src/main/gifMetadata.ts
+  s_6036fa2624d7d9::t_cf82d7faf7169a 1-58
+README.md
+  s_6036fa2624d7d9::t_44e659b72e2d73 35
+  s_6036fa2624d7d9::t_136d77e8b811b5 28
+  s_bfcb389d2fd87d::t_d56ad7855a9e13 14
+  s_6036fa2624d7d9::t_f38ba77266a4f7 24
+  s_6036fa2624d7d9::t_83238985b64c4e 31
+src/shared/types.ts
+  s_bfcb389d2fd87d::t_246e6e18074b0d 29
+  s_bfcb389d2fd87d::t_c53d4295089257 43
+src/renderer/src/App.tsx
+  s_bfcb389d2fd87d::t_cbd2a3a81794ad 221-222,226
+src/main/compress.ts
+  s_6036fa2624d7d9::t_80cea28d64d941 5
+  s_6036fa2624d7d9::t_05d56974e7d9df 74-77
+  s_6036fa2624d7d9::t_b7b3d2b975b7f4 101-104
+  s_6036fa2624d7d9::t_5732ce58176f2e 30,36-60,62-63,67-73
+  s_6036fa2624d7d9::t_d633c76c3ae65a 243
+  s_6036fa2624d7d9::t_37ea04eea40a4a 172
+  s_6036fa2624d7d9::t_851485fd8fcfc4 208,215-242,244-245
+  s_6036fa2624d7d9::t_90f3396176301c 66,79-89,91-100,105-108,111
+  s_6036fa2624d7d9::t_dfcca1b5678cd7 325
+src/main/index.ts
+  s_bfcb389d2fd87d::t_6d9f2c53a32db2 167
+package.json
+  s_8601ab7a84d37d::t_01cfe36c08db0c 3
+package-lock.json
+  s_8601ab7a84d37d::t_8bddb6fe0e2f10 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "4fd466ca350ab90dbdba79a0132bc75c35e263cc",
+  "prompts": {},
+  "sessions": {
+    "s_6036fa2624d7d9": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_m6yninhzp77c",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_8601ab7a84d37d": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_g90q2hnprkzl",
+        "model": "auto"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_bfcb389d2fd87d": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_hw2wrfks7r4t",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    }
+  }
+}
