@@ -164,7 +164,7 @@ async function runJob(projectId: string, imageId: string): Promise<void> {
     if (outcome.status === 'done') {
       let previewPath: string | undefined
       if (item.format === 'gif') {
-        // 压缩后的 GIF 不在界面里自动播放，结果卡片与对比视图统一用首帧静态图
+        // 结果卡片使用静态首帧，避免缩略图自动播放
         const previewAbs = path.join(store.subDir(projectId, 'thumbs'), imageId + '-result.webp')
         try {
           await writeGifStill(outAbs, previewAbs)

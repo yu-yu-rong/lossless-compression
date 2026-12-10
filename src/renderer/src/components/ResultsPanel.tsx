@@ -73,15 +73,11 @@ export default function ResultsPanel({
             {results.map((item) => {
               const done = item.status === 'done'
               const lossless = !item.compressedWith || item.compressedWith.mode === 'lossless'
-              // GIF 一律用首帧静态图展示：结果与已最优都取静态帧，界面里不自动播放
-              const previewRel = done
-                ? item.result!.previewPath ?? item.result!.path
-                : item.stillPath ?? item.originalPath
               const revealRel = done ? item.result!.path : item.originalPath
               const version = done ? item.result!.updatedAt : undefined
-              const previewSrc = imgUrl(previewRel, version)
+              const previewSrc = imgUrl(revealRel, version)
               const meta = done
-                ? `${formatBytes(item.originalSize)} → ${formatBytes(item.result!.size)} · 耗时 ${item.result!.durationMs} ms${item.format === 'gif' ? ' · 显示首帧' : ''}`
+                ? `${formatBytes(item.originalSize)} → ${formatBytes(item.result!.size)} · 耗时 ${item.result!.durationMs} ms`
                 : `${formatBytes(item.originalSize)} · 已是最优`
               return (
                 <Card

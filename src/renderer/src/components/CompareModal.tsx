@@ -27,8 +27,6 @@ interface Props {
   savedPercent: number
   /** 无损结果压缩前后像素一致，对比只是确认；文案上区分 */
   lossless: boolean
-  /** 两侧都显示 GIF 首帧静态图，不自动播放 */
-  gif: boolean
   onClose(): void
 }
 
@@ -44,7 +42,6 @@ export default function CompareModal({
   resultSize,
   savedPercent,
   lossless,
-  gif,
   onClose
 }: Props): React.JSX.Element {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -160,7 +157,7 @@ export default function CompareModal({
   const paneClass = `compare-pane${pannable ? ' pannable' : ''}${dragging ? ' dragging' : ''}`
   const meta = `${formatBytes(originalSize)} → ${formatBytes(resultSize)} · −${savedPercent.toFixed(1)}%${
     lossless ? ' · 无损' : ' · 有损'
-  }${gif ? ' · GIF 显示首帧' : ''}`
+  }`
 
   return (
     <Modal
