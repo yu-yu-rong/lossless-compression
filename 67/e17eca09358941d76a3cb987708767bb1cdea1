@@ -1,0 +1,33 @@
+package-lock.json
+  s_e6c8fc903a38da::t_88af4aad231f3e 3,9
+src/renderer/src/styles.css
+  s_c955c95bd81a0b::t_bdf680acdd72b0 100-101
+  s_c955c95bd81a0b::t_c3515a8abb8eb9 71-72
+  s_c955c95bd81a0b::t_c588e504ef58bf 193
+package.json
+  s_e6c8fc903a38da::t_c4a3df330931d0 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "67e17eca09358941d76a3cb987708767bb1cdea1",
+  "prompts": {},
+  "sessions": {
+    "s_c955c95bd81a0b": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_6k7q9820h6qb",
+        "model": "MiniMax-M4"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    },
+    "s_e6c8fc903a38da": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_9gdsw0suh4mw",
+        "model": "MiniMax-M4"
+      },
+      "human_author": "yu-yu-rong <yu.yu.rong@qq.com>"
+    }
+  }
+}
