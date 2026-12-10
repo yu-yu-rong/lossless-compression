@@ -1,18 +1,30 @@
 import { useCallback, useEffect, useState } from 'react'
 import { App as AntdApp, ConfigProvider, theme } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
-import type { CompressSettings, ImportReport, Project } from '@shared/types'
+import type { CompressSettings, ImageItem, ImportReport, Project } from '@shared/types'
 import { DEFAULT_COMPRESS_SETTINGS } from '@shared/types'
 import Sidebar from './components/Sidebar'
 import OriginalsPanel from './components/OriginalsPanel'
 import ResultsPanel from './components/ResultsPanel'
 import Lightbox from './components/Lightbox'
+import CompareModal from './components/CompareModal'
 import type { ThumbSize } from './utils'
+import { imgUrl } from './utils'
 
 interface LightboxState {
   src: string
   title: string
   meta: string
+}
+
+interface CompareState {
+  title: string
+  originalSrc: string
+  resultSrc: string
+  originalSize: number
+  resultSize: number
+  savedPercent: number
+  lossless: boolean
 }
 
 /** 跟随系统深浅色，与主进程 nativeTheme 行为保持一致 */
@@ -37,6 +49,7 @@ function Workspace(): React.JSX.Element {
   )
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
+  const [compare, setCompare] = useState<CompareState | null>(null)
   const [thumbSize, setThumbSize] = useState<ThumbSize>(() => {
     const saved = localStorage.getItem('thumbSize')
     return saved === 'small' || saved === 'large' ? saved : 'medium'
@@ -201,6 +214,19 @@ function Workspace(): React.JSX.Element {
     setLightbox({ src, title, meta })
   }, [])
 
+  const openCompare = useCallback((item: ImageItem) => {
+    if (!item.result) return
+    setCompare({
+      title: item.name,
+      originalSrc: imgUrl(item.originalPath),
+      resultSrc: imgUrl(item.result.path, item.result.updatedAt),
+      originalSize: item.originalSize,
+      resultSize: item.result.size,
+      savedPercent: item.result.savedPercent,
+      lossless: !item.compressedWith || item.compressedWith.mode === 'lossless'
+    })
+  }, [])
+
   return (
     <div className={`app ${window.api.platform === 'win32' ? 'win' : 'mac'}`}>
       <Sidebar
@@ -237,8 +263,10 @@ function Workspace(): React.JSX.Element {
         thumbSize={thumbSize}
         onThumbSizeChange={setThumbSize}
         onPreview={openPreview}
+        onCompare={openCompare}
       />
       {lightbox && <Lightbox {...lightbox} onClose={() => setLightbox(null)} />}
+      {compare && <CompareModal {...compare} onClose={() => setCompare(null)} />}
     </div>
   )
 }

@@ -573,7 +573,8 @@ textarea {
   cursor: grabbing;
 }
 
-.lightbox-stage img {
+.lightbox-stage img,
+.compare-pane img {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -623,4 +624,47 @@ textarea {
 .lightbox-caption span {
   color: rgba(255, 255, 255, 0.65);
   font-size: 12px;
+}
+
+/* ---------- 原图对比（分屏） ---------- */
+
+.compare-stage {
+  display: flex;
+  gap: 8px;
+  width: 88vw;
+  height: min(78vh, calc(100vh - 150px));
+}
+
+/* 单侧画框，图片定位与灯箱舞台一致；两侧共用同一套倍率与平移量 */
+.compare-pane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: default;
+  touch-action: none;
+}
+
+.compare-pane.pannable {
+  cursor: grab;
+}
+
+.compare-pane.dragging {
+  cursor: grabbing;
+}
+
+.compare-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
 }

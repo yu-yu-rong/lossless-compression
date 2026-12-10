@@ -2,9 +2,10 @@ import { Button, Card, Empty, Tag, Tooltip, Typography } from 'antd'
 import {
   CheckOutlined,
   DownloadOutlined,
-  FolderOutlined
+  FolderOutlined,
+  SwapOutlined
 } from '@ant-design/icons'
-import type { Project } from '@shared/types'
+import type { ImageItem, Project } from '@shared/types'
 import type { ThumbSize } from '../utils'
 import { formatBytes, imgUrl } from '../utils'
 import ThumbSizePicker from './ThumbSizePicker'
@@ -17,6 +18,7 @@ interface Props {
   thumbSize: ThumbSize
   onThumbSizeChange(size: ThumbSize): void
   onPreview(src: string, title: string, meta: string): void
+  onCompare(item: ImageItem): void
 }
 
 export default function ResultsPanel({
@@ -26,7 +28,8 @@ export default function ResultsPanel({
   onReveal,
   thumbSize,
   onThumbSizeChange,
-  onPreview
+  onPreview,
+  onCompare
 }: Props): React.JSX.Element {
   const results = (project?.images ?? []).filter((i) => i.status === 'done' || i.status === 'optimal')
   const doneItems = results.filter((i) => i.status === 'done')
@@ -135,6 +138,15 @@ export default function ResultsPanel({
                         {lossless ? '无损' : `有损 Q${item.compressedWith!.quality}`}
                       </Tag>
                     </Tooltip>
+                    {done && (
+                      <Button
+                        type="text"
+                        size="small"
+                        title="对比原图"
+                        icon={<SwapOutlined />}
+                        onClick={() => onCompare(item)}
+                      />
+                    )}
                     <Button
                       size="small"
                       icon={<DownloadOutlined />}
