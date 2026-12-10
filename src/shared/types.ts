@@ -24,6 +24,8 @@ export interface CompressResult {
   size: number
   savedPercent: number
   durationMs: number
+  /** 产出时间戳；结果文件原地覆盖、路径不变，渲染进程用它破坏图片缓存（旧数据缺省） */
+  updatedAt?: number
 }
 
 export interface ImageItem {

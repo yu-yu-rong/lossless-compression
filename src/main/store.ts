@@ -135,12 +135,19 @@ export function addImage(projectId: string, item: ImageItem): void {
 }
 
 export async function removeImage(projectId: string, imageId: string): Promise<void> {
+  await removeImages(projectId, [imageId])
+}
+
+export async function removeImages(projectId: string, imageIds: string[]): Promise<void> {
   const project = findProject(projectId)
   if (!project) return
-  const item = project.images.find((i) => i.id === imageId)
-  if (!item) return
-  project.images = project.images.filter((i) => i.id !== imageId)
-  const files = [item.originalPath, item.thumbPath, item.result?.path].filter(Boolean) as string[]
+  const ids = new Set(imageIds)
+  const removed = project.images.filter((i) => ids.has(i.id))
+  if (removed.length === 0) return
+  project.images = project.images.filter((i) => !ids.has(i.id))
+  const files = removed.flatMap((i) => [i.originalPath, i.thumbPath, i.result?.path]).filter(
+    Boolean
+  ) as string[]
   await Promise.all(files.map((rel) => fsp.unlink(resolveRel(rel)).catch(() => {})))
   commit()
 }

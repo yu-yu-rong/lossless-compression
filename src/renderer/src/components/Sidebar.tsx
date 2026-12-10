@@ -102,13 +102,6 @@ export default function Sidebar({
         <Typography.Text strong style={{ fontSize: 14, whiteSpace: 'nowrap' }}>
           图鸭
         </Typography.Text>
-        <Tag
-          color="success"
-          bordered={false}
-          style={{ margin: 0, borderRadius: 20, fontSize: 10, paddingInline: 6, whiteSpace: 'nowrap' }}
-        >
-          徐璐定制版
-        </Tag>
       </div>
       <div className="sidebar-section">
         <span>项目</span>

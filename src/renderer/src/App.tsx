@@ -7,6 +7,7 @@ import Sidebar from './components/Sidebar'
 import OriginalsPanel from './components/OriginalsPanel'
 import ResultsPanel from './components/ResultsPanel'
 import Lightbox from './components/Lightbox'
+import type { ThumbSize } from './utils'
 
 interface LightboxState {
   src: string
@@ -36,6 +37,14 @@ function Workspace(): React.JSX.Element {
   )
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
+  const [thumbSize, setThumbSize] = useState<ThumbSize>(() => {
+    const saved = localStorage.getItem('thumbSize')
+    return saved === 'small' || saved === 'large' ? saved : 'medium'
+  })
+
+  useEffect(() => {
+    localStorage.setItem('thumbSize', thumbSize)
+  }, [thumbSize])
 
   useEffect(() => {
     window.api.getState().then(setProjects)
@@ -102,6 +111,43 @@ function Workspace(): React.JSX.Element {
     },
     [projects, activeId, notify, modal]
   )
+
+  const handleRemoveMany = useCallback(
+    (imageIds: string[]) => {
+      if (!active || imageIds.length === 0) return
+      modal.confirm({
+        title: '删除选中图片',
+        content: `删除选中的 ${imageIds.length} 张图片？原图与压缩结果将一并删除。`,
+        okText: '删除',
+        okButtonProps: { danger: true },
+        cancelText: '取消',
+        onOk: async () => {
+          await window.api.removeImages(active.id, imageIds)
+          notify(`已删除 ${imageIds.length} 张图片`, 'success')
+        }
+      })
+    },
+    [active, modal, notify]
+  )
+
+  const handleClearImages = useCallback(() => {
+    if (!active || active.images.length === 0) return
+    const count = active.images.length
+    modal.confirm({
+      title: '清空图片',
+      content: `清空「${active.name}」中的全部 ${count} 张图片？原图与压缩结果将一并删除。`,
+      okText: '清空',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: async () => {
+        await window.api.removeImages(
+          active.id,
+          active.images.map((i) => i.id)
+        )
+        notify('已清空全部图片', 'success')
+      }
+    })
+  }, [active, modal, notify])
 
   const handlePick = useCallback(async () => {
     if (!active) return
@@ -177,6 +223,10 @@ function Workspace(): React.JSX.Element {
         onCompressAll={() => active && window.api.compressAll(active.id)}
         onCompressOne={(imageId) => active && window.api.compressImage(active.id, imageId)}
         onRemove={(imageId) => active && window.api.removeImage(active.id, imageId)}
+        onRemoveMany={handleRemoveMany}
+        onClear={handleClearImages}
+        thumbSize={thumbSize}
+        onThumbSizeChange={setThumbSize}
         onPreview={openPreview}
       />
       <ResultsPanel
@@ -184,6 +234,8 @@ function Workspace(): React.JSX.Element {
         onExportAll={handleExportAll}
         onExportOne={handleExportOne}
         onReveal={(rel) => window.api.reveal(rel)}
+        thumbSize={thumbSize}
+        onThumbSizeChange={setThumbSize}
         onPreview={openPreview}
       />
       {lightbox && <Lightbox {...lightbox} onClose={() => setLightbox(null)} />}

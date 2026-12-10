@@ -14,6 +14,8 @@ const api = {
     ipcRenderer.invoke('images:import', projectId, paths),
   removeImage: (projectId: string, imageId: string): Promise<void> =>
     ipcRenderer.invoke('image:remove', projectId, imageId),
+  removeImages: (projectId: string, imageIds: string[]): Promise<void> =>
+    ipcRenderer.invoke('images:remove-batch', projectId, imageIds),
   setProjectSettings: (projectId: string, settings: CompressSettings): Promise<void> =>
     ipcRenderer.invoke('project:set-settings', projectId, settings),
   compressImage: (projectId: string, imageId: string): Promise<void> =>

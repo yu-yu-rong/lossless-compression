@@ -243,8 +243,37 @@ textarea {
   color: var(--text-2);
   font-size: 11.5px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* ---------- 批量选择 ---------- */
+
+.selection-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10, 132, 255, 0.06);
+}
+
+.selection-bar .ant-checkbox-wrapper {
+  font-size: 12px;
+}
+
+.selection-count {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.thumb-size-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* ---------- 压缩设置 ---------- */
@@ -364,6 +393,16 @@ textarea {
   gap: 14px;
 }
 
+.grid.grid-small {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.grid.grid-large {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
 .card-thumb {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -388,9 +427,10 @@ textarea {
   background-size: 16px 16px;
 }
 
+/* 左上角让位给勾选框，格式徽标移到左下角 */
 .format-badge.ant-tag {
   position: absolute;
-  top: 6px;
+  bottom: 6px;
   left: 6px;
   margin: 0;
   font-size: 10px;
@@ -400,6 +440,23 @@ textarea {
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
   backdrop-filter: blur(4px);
+}
+
+.card-select.ant-checkbox-wrapper {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+.card-select .ant-checkbox {
+  top: 0;
 }
 
 .save-badge.ant-tag {
@@ -494,16 +551,65 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.lightbox-body img {
-  max-width: 88vw;
-  max-height: 82vh;
-  object-fit: contain;
+/* 舞台尺寸固定，图片在其中绝对定位并按倍率改写宽高，缩放时按新尺寸重新栅格化，放大不糊 */
+.lightbox-stage {
+  position: relative;
+  width: 88vw;
+  height: min(78vh, calc(100vh - 150px));
+  overflow: hidden;
   border-radius: 6px;
   cursor: default;
+  touch-action: none;
+}
+
+.lightbox-stage.pannable {
+  cursor: grab;
+}
+
+.lightbox-stage.dragging {
+  cursor: grabbing;
+}
+
+.lightbox-stage img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  max-height: none;
+  border-radius: 6px;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.lightbox-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.lightbox-toolbar .ant-btn {
+  color: #fff;
+}
+
+.lightbox-toolbar .ant-btn:disabled {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.lightbox-zoom {
+  min-width: 52px;
+  text-align: center;
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .lightbox-caption {

@@ -9,6 +9,7 @@ export interface AppApi {
   pickImages(projectId: string): Promise<ImportReport>
   importPaths(projectId: string, paths: string[]): Promise<ImportReport>
   removeImage(projectId: string, imageId: string): Promise<void>
+  removeImages(projectId: string, imageIds: string[]): Promise<void>
   setProjectSettings(projectId: string, settings: CompressSettings): Promise<void>
   compressImage(projectId: string, imageId: string): Promise<void>
   compressAll(projectId: string): Promise<void>

@@ -16,7 +16,7 @@ import type {
 } from '../shared/types'
 import { sameSettings } from '../shared/types'
 
-// 应用已改名「图鸭（徐璐定制版）」，但内部名沿用 LosslessCompress，
+// 应用已改名「图鸭」，但内部名沿用 LosslessCompress，
 // 保证 userData 数据目录不变，升级后既有项目不丢失
 app.setName('LosslessCompress')
 
@@ -42,7 +42,7 @@ function createWindow(): void {
     height: 860,
     minWidth: 980,
     minHeight: 620,
-    title: '图鸭（徐璐定制版）',
+    title: '图鸭',
     // macOS 用内嵌红绿灯；Windows 11 用原生标题栏按钮覆盖层
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     ...(isMac ? {} : { titleBarOverlay: { ...overlayColors(), height: 52 } }),
@@ -120,7 +120,8 @@ async function runJob(projectId: string, imageId: string): Promise<void> {
           path: store.relOf(outAbs),
           size: outcome.size!,
           savedPercent: outcome.savedPercent!,
-          durationMs: outcome.durationMs
+          durationMs: outcome.durationMs,
+          updatedAt: Date.now()
         }
       })
     } else {
@@ -270,6 +271,9 @@ function registerIpc(): void {
   )
   ipcMain.handle('image:remove', (_e, projectId: string, imageId: string) =>
     store.removeImage(projectId, imageId)
+  )
+  ipcMain.handle('images:remove-batch', (_e, projectId: string, imageIds: string[]) =>
+    store.removeImages(projectId, imageIds)
   )
   ipcMain.handle('image:compress', (_e, projectId: string, imageId: string) => {
     enqueue(projectId, imageId)

@@ -5,13 +5,17 @@ import {
   FolderOutlined
 } from '@ant-design/icons'
 import type { Project } from '@shared/types'
+import type { ThumbSize } from '../utils'
 import { formatBytes, imgUrl } from '../utils'
+import ThumbSizePicker from './ThumbSizePicker'
 
 interface Props {
   project: Project | null
   onExportAll(): void
   onExportOne(imageId: string): void
   onReveal(rel: string): void
+  thumbSize: ThumbSize
+  onThumbSizeChange(size: ThumbSize): void
   onPreview(src: string, title: string, meta: string): void
 }
 
@@ -20,6 +24,8 @@ export default function ResultsPanel({
   onExportAll,
   onExportOne,
   onReveal,
+  thumbSize,
+  onThumbSizeChange,
   onPreview
 }: Props): React.JSX.Element {
   const results = (project?.images ?? []).filter((i) => i.status === 'done' || i.status === 'optimal')
@@ -60,12 +66,14 @@ export default function ResultsPanel({
             }
           />
         ) : (
-          <div className="grid">
+          <div className={`grid grid-${thumbSize}`}>
             {results.map((item) => {
               const done = item.status === 'done'
               const lossless = !item.compressedWith || item.compressedWith.mode === 'lossless'
               const previewRel = done ? item.result!.path : item.originalPath
               const revealRel = done ? item.result!.path : item.originalPath
+              const version = done ? item.result!.updatedAt : undefined
+              const previewSrc = imgUrl(previewRel, version)
               const meta = done
                 ? `${formatBytes(item.originalSize)} → ${formatBytes(item.result!.size)} · 耗时 ${item.result!.durationMs} ms`
                 : `${formatBytes(item.originalSize)} · 已是最优`
@@ -78,10 +86,10 @@ export default function ResultsPanel({
                   cover={
                     <div
                       className="card-thumb checkerboard"
-                      onClick={() => onPreview(imgUrl(previewRel), item.name, meta)}
+                      onClick={() => onPreview(previewSrc, item.name, meta)}
                     >
                       <img
-                        src={imgUrl(done ? item.result!.path : item.thumbPath)}
+                        src={imgUrl(done ? item.result!.path : item.thumbPath, version)}
                         alt={item.name}
                         loading="lazy"
                       />
@@ -155,7 +163,7 @@ export default function ResultsPanel({
             {results.length - doneItems.length > 0 &&
               ` · ${results.length - doneItems.length} 张已最优`}
           </span>
-          <span>累计节省 {formatBytes(totalSaved)}</span>
+          <ThumbSizePicker value={thumbSize} onChange={onThumbSizeChange} />
         </footer>
       )}
     </section>

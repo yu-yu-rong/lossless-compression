@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { DragEvent } from 'react'
 import {
   Button,
   Card,
+  Checkbox,
   Empty,
   Segmented,
   Slider,
@@ -15,13 +16,16 @@ import {
 import {
   CheckOutlined,
   CloseOutlined,
+  DeleteOutlined,
   InboxOutlined,
   ThunderboltOutlined,
   UploadOutlined
 } from '@ant-design/icons'
 import type { CompressMode, CompressSettings, ImageItem, Project } from '@shared/types'
 import { sameSettings } from '@shared/types'
+import type { ThumbSize } from '../utils'
 import { formatBytes, formatLabel, imgUrl } from '../utils'
+import ThumbSizePicker from './ThumbSizePicker'
 
 interface Props {
   project: Project | null
@@ -32,6 +36,10 @@ interface Props {
   onCompressAll(): void
   onCompressOne(imageId: string): void
   onRemove(imageId: string): void
+  onRemoveMany(imageIds: string[]): void
+  onClear(): void
+  thumbSize: ThumbSize
+  onThumbSizeChange(size: ThumbSize): void
   onPreview(src: string, title: string, meta: string): void
 }
 
@@ -120,14 +128,44 @@ export default function OriginalsPanel({
   onCompressAll,
   onCompressOne,
   onRemove,
+  onRemoveMany,
+  onClear,
+  thumbSize,
+  onThumbSizeChange,
   onPreview
 }: Props): React.JSX.Element {
   const [dragOver, setDragOver] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
   const images = project?.images ?? []
   const pendingCount = images.filter(
     (i) => i.status === 'pending' || i.status === 'error' || isStale(i, settings)
   ).length
   const totalSize = images.reduce((s, i) => s + i.originalSize, 0)
+
+  // 图片被删除或切换项目后，剔除已不存在的选中项
+  useEffect(() => {
+    setSelected((prev) => {
+      const ids = new Set(images.map((i) => i.id))
+      const next = new Set([...prev].filter((id) => ids.has(id)))
+      return next.size === prev.size ? prev : next
+    })
+  }, [images])
+
+  const allSelected = images.length > 0 && selected.size === images.length
+  const someSelected = selected.size > 0 && !allSelected
+
+  function toggleSelect(id: string, checked: boolean): void {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (checked) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
+
+  function toggleSelectAll(checked: boolean): void {
+    setSelected(checked ? new Set(images.map((i) => i.id)) : new Set())
+  }
 
   function handleDragOver(e: DragEvent): void {
     if (!project || !e.dataTransfer.types.includes('Files')) return
@@ -168,8 +206,40 @@ export default function OriginalsPanel({
           >
             全部压缩{pendingCount > 0 ? ` (${pendingCount})` : ''}
           </Button>
+          <Tooltip title="一键清空全部图片">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={onClear}
+              disabled={images.length === 0}
+            />
+          </Tooltip>
         </div>
       </header>
+      {selected.size > 0 && (
+        <div className="selection-bar">
+          <Checkbox
+            checked={allSelected}
+            indeterminate={someSelected}
+            onChange={(e) => toggleSelectAll(e.target.checked)}
+          >
+            全选
+          </Checkbox>
+          <span className="selection-count">已选 {selected.size} 张</span>
+          <Button
+            size="small"
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => onRemoveMany([...selected])}
+          >
+            删除选中
+          </Button>
+          <Button size="small" type="text" onClick={() => setSelected(new Set())}>
+            取消选择
+          </Button>
+        </div>
+      )}
       {project && (
         <div className="compress-settings">
           <div className="settings-row">
@@ -266,7 +336,7 @@ export default function OriginalsPanel({
             </Upload.Dragger>
           </div>
         ) : (
-          <div className="grid">
+          <div className={`grid grid-${thumbSize}`}>
             {images.map((item) => (
               <Card
                 className="image-card"
@@ -285,6 +355,12 @@ export default function OriginalsPanel({
                     }
                   >
                     <img src={imgUrl(item.thumbPath)} alt={item.name} loading="lazy" />
+                    <Checkbox
+                      className="card-select"
+                      checked={selected.has(item.id)}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => toggleSelect(item.id, e.target.checked)}
+                    />
                     <Tag className="format-badge" bordered={false}>
                       {formatLabel(item.format)}
                     </Tag>
@@ -325,7 +401,7 @@ export default function OriginalsPanel({
           <span>
             {images.length} 张图片 · 共 {formatBytes(totalSize)}
           </span>
-          <span>拖入更多图片可继续添加</span>
+          <ThumbSizePicker value={thumbSize} onChange={onThumbSizeChange} />
         </footer>
       )}
     </section>
